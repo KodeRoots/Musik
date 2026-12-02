@@ -44,7 +44,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Configure CMake
-        run: cmake -B build -DCMAKE_INSTALL_PREFIX=${{ github.workspace }}/AppDir -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/AppDir" -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
         run: cmake --build build --parallel
