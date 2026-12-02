@@ -1,0 +1,60 @@
+name: Build CMake
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    container: fedora:44
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            os: ubuntu-24.04
+          - arch: arm64
+            os: ubuntu-24.04-arm
+
+    steps:
+      - name: Install dependencies
+        run: |
+          dnf install -y \
+            gcc-c++ \
+            cmake \
+            git \
+            make \
+            extra-cmake-modules \
+            qt6-qtbase-devel \
+            qt6-qtdeclarative-devel \
+            qt6-qtmultimedia-devel \
+            kf6-kcoreaddons-devel \
+            kf6-ki18n-devel \
+            kf6-kirigami-devel \
+            kf6-kiconthemes-devel \
+            kf6-kconfig-devel \
+            kf6-qqc2-desktop-style \
+            taglib-devel
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/AppDir" -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Install
+        run: cmake --install build
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: musik-linux-${{ matrix.arch }}
+          path: ${{ github.workspace }}/AppDir
+          if-no-files-found: error
